@@ -22,6 +22,8 @@ db.sqlite3
 db-prod.sqlite3
 *.sqlite3-wal
 *.sqlite3-shm
+# E-mails bruts conservés comme sources de données (en-têtes personnels).
+*.eml
 secrets.json
 
 __pycache__/
