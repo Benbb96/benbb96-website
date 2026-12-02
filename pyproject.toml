@@ -7,7 +7,7 @@ requires-python = ">=3.13"
 dependencies = [
     "Django==6.1",
     "django-admin-sortable",  # fork LEAGUEDORA — voir [tool.uv.sources]
-    "django-anymail==15.2",
+    "django-anymail==15.3",
     "django-autoslug==1.9.9",
     "django-colorfield==0.14.0",
     "django-cors-headers==4.9.0",
@@ -23,7 +23,7 @@ dependencies = [
     "Pillow==12.3.0",
     "django-storages[google]==1.14.6",
     "python-slugify==9.2.0",
-    "redis==8.1.0",  # requis par spotipy (cache_handler importe redis au chargement du module)
+    "redis==8.2.0",  # requis par spotipy (cache_handler importe redis au chargement du module)
     "requests==2.34.2",
     "sentry-sdk==2.75.0",
     "setuptools==84.2.1",
@@ -36,7 +36,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "django-debug-toolbar==8.0.0",
-    "coverage==7.17.4",
+    "coverage==7.17.5",
     "pyright",
     "ruff",
     "pre-commit",
