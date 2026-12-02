@@ -163,7 +163,8 @@ Deux canaux, volontairement indépendants :
 
 - **Sentry** (`sentry_sdk.init()` dans `config/settings/prod.py`) — canal principal. DSN dans
   `secrets.json` sous `SENTRY_DSN`. Tracing désactivé (`traces_sample_rate=0.0`) et
-  `send_default_pii=False` (RGPD, cohérent avec la page de confidentialité).
+  `data_collection` sans `user_info`, cookies ni corps de requête (RGPD, cohérent avec la page de
+  confidentialité ; remplace `send_default_pii=False`, supprimé en sentry-sdk 3).
 - **`mail_admins`** — second canal, via `config.log.SafeAdminEmailHandler` câblé dans `LOGGING`
   (`config/settings/base.py`).
 

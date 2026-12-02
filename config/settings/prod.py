@@ -91,6 +91,11 @@ if SENTRY_DSN:
         environment="production",
         # Erreurs uniquement : le tracing brûlerait le quota gratuit.
         traces_sample_rate=0.0,
-        # RGPD : ni IP ni e-mail dans les événements (cf. page de confidentialité).
-        send_default_pii=False,
+        # RGPD : ni IP, ni e-mail, ni cookies, ni corps de requête (cf. page de
+        # confidentialité). Remplace `send_default_pii=False` depuis sentry-sdk 3.
+        data_collection={
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_bodies": [],
+        },
     )
