@@ -18,6 +18,10 @@ media/
 docs/refonte/
 
 db.sqlite3
+# Copies de la base de prod rapatriées pour analyse : comptes, e-mails, inventaire réel.
+db-prod.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
 secrets.json
 
 __pycache__/
