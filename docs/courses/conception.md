@@ -807,7 +807,9 @@ Livrer utile vite ; le local-first n'est **pas** la première brique.
   convention est à figer dès la phase 1** : l'unité de référence d'un article est son unité de
   *consommation* (§10.3), faute de quoi les recettes en grammes seront inapplicables.
 
-**Backlog, hors roadmap** (retenu mais non prioritaire) : **comparaison des prix entre magasins.**
+**Backlog, hors roadmap** (retenu mais non prioritaire) : **édition en masse de l'inventaire**
+(§14) — un tableau pour configurer le catalogue, là où l'Inventaire ne sait que corriger un article
+à la fois ; et **comparaison des prix entre magasins.**
 Les données arrivent gratuitement — `Ligne.prix_unitaire` daté + `Sortie.magasin` (§5) — donc
 « le lait est à 1,15 € au Leclerc et 1,32 € à l'Auchan » devient une simple requête, sans champ ni
 table de plus. À faire quand l'historique sera assez épais pour que ce soit honnête.
@@ -866,3 +868,53 @@ articles méritent vraiment un suivi automatique.
    l'API du LLM (plan payant — a priori oui, mais à vérifier avant de s'engager sur les phases 4-5).
 5. **Faire valider les maquettes (§6.4) par la conjointe** avant de coder la phase 1 — son POC portait
    l'ergonomie d'origine.
+
+## 14. Édition en masse de l'inventaire (retenu, hors roadmap)
+
+Idée venue de l'usage, le 2026-10-26 : l'Inventaire est conçu pour **consulter et corriger un
+article** (direction B, §6.5 — on déplie une fiche, on ajuste au stepper). Il n'est pas conçu pour
+**configurer un catalogue**, et c'est exactement ce que réclame un foyer qui démarre.
+
+### 14.1 Pourquoi — mesuré sur la base de prod (2026-10-25, 176 articles actifs)
+
+| Champ | À compléter |
+|---|---|
+| `unite` non confirmée | **122 / 176** |
+| `conditionnement` resté à 1 | **136 / 176** |
+| aucune étiquette | **176 / 176** |
+| `stock_cible` à 0 (donc invisible dans « À acheter ») | 7 |
+| sans rayon | 0 |
+
+Le catalogue vient du seed et de l'import du POC : les noms et les rayons sont bons, tout le reste
+est à régler. Dans l'interface actuelle, corriger l'unité et le conditionnement de 122 articles
+demande 122 allers-retours vers « Modifier la fiche », chacun sur un formulaire complet. C'est le
+genre de corvée qu'on abandonne au vingtième article — et le propriétaire l'a formulé ainsi :
+« l'appli n'est pas encore assez pratique pour la saisie/suivi ».
+
+**L'enjeu dépasse le confort.** `unite` et `conditionnement` conditionnent les recettes (§10.3), et
+`stock_cible` décide seul de ce qui apparaît dans « À acheter ». Un catalogue à moitié configuré
+bride les phases 3 et 7 avant même qu'elles existent.
+
+### 14.2 Forme proposée
+
+Un écran **tableau**, distinct de l'Inventaire et accessible depuis lui :
+
+- une ligne par article, les colonnes qui se configurent : nom, rayon, étiquettes, unité,
+  conditionnement, stock cible, suivi auto ;
+- **édition en ligne**, sans quitter la page ni déplier quoi que ce soit ;
+- un filtre « à compléter » en entrée, qui isole les articles dont un champ manque — c'est le mode
+  d'emploi naturel : on ouvre, on remplit ce qui est vide, on sort ;
+- enregistrement par lot plutôt qu'une requête par cellule.
+
+**Réserves à traiter avant de coder.** La largeur : sept colonnes éditables ne tiennent pas sur un
+téléphone, et l'app est d'abord utilisée au téléphone — cet écran est sans doute **le premier du
+projet à assumer d'être réservé au grand écran**, ce qui est défendable puisqu'on configure un
+catalogue assis, pas en magasin. Le volume : 176 lignes éditables, c'est le moment de vérifier que
+la page reste vivante, ou de paginer par rayon.
+
+### 14.3 Positionnement
+
+**Hors roadmap**, comme la comparaison des prix (§11) — mais avec une urgence que celle-ci n'a pas :
+elle attend de la donnée, celle-ci la débloque. À arbitrer contre la phase 5 selon ce qui pèse le
+plus à l'usage : l'import supprime la saisie **des achats**, ce tableau supprime la saisie **du
+référentiel**. Les deux fatigues sont réelles et indépendantes.
