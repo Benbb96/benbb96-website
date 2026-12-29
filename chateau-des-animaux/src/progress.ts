@@ -20,12 +20,14 @@ export type Progress = {
   /** Qui l'on guide dans le jeu du chemin. */
   hero: Id
   voice: boolean
+  /** Son coupé depuis l'accueil : ni voix ni bruitages. */
+  muted: boolean
 }
 
 export const fresh = (): Progress => ({
   levels: { intrus: 2, paires: 2, ballons: 2, suites: 1, chemin: 1 },
   streaks: { intrus: 0, paires: 0, ballons: 0, suites: 0, chemin: 0 },
-  petals: 0, friends: 0, hero: 'princesse', voice: true,
+  petals: 0, friends: 0, hero: 'princesse', voice: true, muted: false,
 })
 
 /** La princesse est toujours là ; les autres se gagnent. */

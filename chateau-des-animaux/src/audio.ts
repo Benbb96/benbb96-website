@@ -1,6 +1,7 @@
 let ctx: AudioContext | undefined
 let voice: SpeechSynthesisVoice | undefined
 let enabled = true
+let muted = false
 const synth = 'speechSynthesis' in window ? window.speechSynthesis : undefined
 
 // Android écrit parfois « fr_FR ».
@@ -17,8 +18,11 @@ findVoice()
 synth?.addEventListener?.('voiceschanged', findVoice)
 
 export const setVoice = (on: boolean) => { enabled = on; if (!on) synth?.cancel() }
+/** Coupe tout : la voix et les bruitages. */
+export const setMuted = (on: boolean) => { muted = on; if (on) synth?.cancel() }
+export const hasVoice = () => !!voice
 /** Sans voix française, les jeux écrivent la consigne au lieu de la dire. */
-export const canSpeak = () => enabled && !!voice
+export const canSpeak = () => enabled && !muted && !!voice
 
 export function speak(text: string) {
   if (!synth || !canSpeak()) return
@@ -33,6 +37,7 @@ export function speak(text: string) {
 export const hush = () => synth?.cancel()
 
 function tone(freq: number, at: number, length: number, type: OscillatorType, volume: number, to = freq) {
+  if (muted) return
   ctx ??= new AudioContext()
   void ctx.resume()
   const t = ctx.currentTime + at

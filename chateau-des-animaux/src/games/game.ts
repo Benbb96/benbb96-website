@@ -6,7 +6,7 @@ export type GameContext = {
   hero: Thing
   level: number
   signal: AbortSignal
-  /** Dit la consigne, et l'affiche quand il n'y a pas de voix. Le bouton haut-parleur la répète. */
+  /** Dit et écrit la consigne (aux ballons, écrite seulement sans voix). Le bouton haut-parleur la répète. */
   ask: (text: string) => void
   /** Montre l'aide écrite, même avec la voix. */
   show: (text: string) => void

@@ -108,11 +108,11 @@ export function pathRound(level: number, who = 'la princesse'): PathRound {
   const base = { repeat: false, program: [], allowed: 1 }
   if (level <= 1) {
     const w = world({ cols: 4, rows: 3, rocks: 0, min: 2, max: 3 })
-    return { ...base, ...w, slots: w.solution.length + 2, prompt: `Pose des flèches pour guider ${who} jusqu'au château, puis appuie sur le bouton jaune !` }
+    return { ...base, ...w, slots: w.solution.length + 2, prompt: `Guide ${who} au château avec les flèches !` }
   }
   if (level === 2) {
     const w = world({ cols: 5, rows: 4, rocks: 6, min: 4, max: 6 })
-    return { ...base, ...w, slots: w.solution.length + 2, prompt: `Guide ${who} jusqu'au château. Attention aux arbres et aux rochers !` }
+    return { ...base, ...w, slots: w.solution.length + 2, prompt: `Guide ${who} au château. Attention aux obstacles !` }
   }
   if (level === 3) {
     const w = world({ cols: 5, rows: 4, rocks: 4, key: true, min: 5, max: 8 })
@@ -125,7 +125,7 @@ export function pathRound(level: number, who = 'la princesse'): PathRound {
       const program = w.solution.map((c, i) => i === wrong ? { ...c, dir: pick(DIRS.filter((d) => d !== c.dir)) } : c)
       if (run(w, program).end === 'win') continue
       // Le premier essai sert à observer l'erreur : il ne compte pas.
-      return { ...w, program, repeat: false, allowed: 2, slots: program.length, prompt: `Une carte est fausse ! Regarde où ${who} se trompe, puis glisse la bonne flèche dessus.` }
+      return { ...w, program, repeat: false, allowed: 2, slots: program.length, prompt: 'Une carte est fausse ! Glisse la bonne flèche dessus.' }
     }
   }
   const w = world({ cols: 6, rows: 4, rocks: 5, min: 2, max: 4, repeat: true })

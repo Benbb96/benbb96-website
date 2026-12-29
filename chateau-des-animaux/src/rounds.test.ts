@@ -108,7 +108,7 @@ describe('amis', () => {
     expect(heroes({ ...fresh(), friends: 12 })).toHaveLength(12)
   })
   it('la consigne nomme le personnage choisi', () => {
-    for (const level of [1, 2, 4]) expect(pathRound(level, "l'ours").prompt).toContain("l'ours")
+    for (const level of [1, 2]) expect(pathRound(level, "l'ours").prompt).toContain("l'ours")
   })
 })
 

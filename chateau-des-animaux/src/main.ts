@@ -1,7 +1,7 @@
 import '@fontsource/andika/latin-400.css'
 import '@fontsource/andika/latin-700.css'
 import './style.css'
-import { canSpeak, hush, setVoice, sfx, speak } from './audio'
+import { canSpeak, hasVoice, hush, setMuted, setVoice, sfx, speak } from './audio'
 import { FRIENDS, THINGS, type Id } from './data'
 import { ballons } from './games/ballons'
 import { chemin } from './games/chemin'
@@ -51,6 +51,7 @@ const app = document.querySelector<HTMLElement>('#app')!
 let progress = load()
 let screen = new AbortController()
 setVoice(progress.voice)
+setMuted(progress.muted)
 
 function newScreen(className: string): AbortSignal {
   screen.abort()
@@ -90,7 +91,7 @@ function home() {
   })
   const outside = button('outside', 'Se promener sur la carte', picture(THINGS.carte.icon))
   outside.addEventListener('click', stroll)
-  app.append(outside, top, windows, friends, parentButton(signal))
+  app.append(outside, top, windows, friends, soundButton(), parentButton(signal))
 }
 
 /** Où le personnage s'est arrêté sur la carte. */
@@ -163,14 +164,25 @@ function play(ids: GameId[], leave: () => void = home) {
   let question = ''
   const banner = el('p', 'banner')
   banner.setAttribute('aria-live', 'polite')
-  const show = (text: string) => { banner.textContent = text; banner.classList.add('on') }
+  const show = (text: string) => {
+    banner.textContent = text
+    banner.classList.add('on')
+    banner.classList.toggle('long', text.length > 48)
+  }
+  let current: GameId | undefined
+  const ask = (text: string) => {
+    question = text
+    speak(text)
+    // Aux ballons, lire « Éclate le nombre 17 » donnerait la réponse : on écoute d'abord.
+    if (current !== 'ballons' || !canSpeak()) show(text)
+  }
 
   const back = leave === home
     ? button('round', 'Retour au château', ICON.home)
     : button('round', 'Retour à la carte', picture(THINGS.carte.icon))
   back.addEventListener('click', leave)
   const listen = button('round', 'Réécouter la consigne', ICON.listen)
-  listen.addEventListener('click', () => { if (canSpeak()) speak(question); else show(question) })
+  listen.addEventListener('click', () => ask(question))
   const petals = el('div', 'play-rose', rose(progress.petals))
   const bar = el('header', 'bar')
   const level = el('div', 'level')
@@ -183,6 +195,7 @@ function play(ids: GameId[], leave: () => void = home) {
   const next = () => {
     const id = ids[turn++ % ids.length]!
     const max = LEVELS[id].length
+    current = id
     level.innerHTML = stars(progress.levels[id], max)
     stage.replaceChildren()
     banner.classList.remove('on')
@@ -191,8 +204,7 @@ function play(ids: GameId[], leave: () => void = home) {
     const round = new AbortController()
     signal.addEventListener('abort', () => round.abort(), { once: true })
     GAMES[id].run({
-      stage, hero: THINGS[progress.hero], level: progress.levels[id], signal: round.signal, show,
-      ask: (text) => { question = text; if (canSpeak()) speak(text); else show(text) },
+      stage, hero: THINGS[progress.hero], level: progress.levels[id], signal: round.signal, show, ask,
       done: (clean) => {
         round.abort()
         const { next: after, newFriend, levelChange } = advance(progress, id, clean)
@@ -246,6 +258,23 @@ function celebrate(newFriend: boolean, then: () => void) {
   })
 }
 
+function soundButton() {
+  const b = button('sound', '', '')
+  const draw = () => {
+    b.innerHTML = progress.muted ? ICON.muted : ICON.listen
+    b.classList.toggle('off', progress.muted)
+    b.setAttribute('aria-label', progress.muted ? 'Remettre le son' : 'Couper le son')
+  }
+  b.addEventListener('click', () => {
+    update({ ...progress, muted: !progress.muted })
+    setMuted(progress.muted)
+    draw()
+    sfx.good()
+  })
+  draw()
+  return b
+}
+
 function parentButton(signal: AbortSignal) {
   const b = button('parent', 'Réglages des parents : appui long', ICON.gear)
   let timer = 0
@@ -270,7 +299,7 @@ function settings() {
     <p>Le niveau monte après trois manches réussies d'affilée et redescend après deux manches difficiles.</p>
     ${rows}
     <label class="check"><input type="checkbox" name="voice"${progress.voice ? ' checked' : ''}> Lire les consignes à voix haute</label>
-    ${progress.voice && !canSpeak() ? "<p class=\"warn\">Aucune voix française sur cet appareil : les consignes sont écrites. Sur Android, installe le français dans Paramètres, Synthèse vocale.</p>" : ''}
+    ${progress.voice && !hasVoice() ? "<p class=\"warn\">Aucune voix française sur cet appareil : les consignes sont écrites. Sur Android, installe le français dans Paramètres, Synthèse vocale.</p>" : ''}
     <div class="actions"><button type="button" class="reset">Tout recommencer à zéro</button><button value="save" class="save">Enregistrer</button></div>
   </form>`
   const form = dialog.querySelector('form')!
@@ -288,6 +317,7 @@ function settings() {
     if (!confirm('Effacer les amis et les niveaux ?')) return
     update(fresh())
     setVoice(true)
+    setMuted(false)
     dialog.close()
   })
   dialog.addEventListener('close', () => { dialog.remove(); home() })
