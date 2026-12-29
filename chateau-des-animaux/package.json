@@ -1,0 +1,21 @@
+{
+  "name": "chateau-des-animaux",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "icons": "node scripts/icons.mjs",
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run --maxWorkers=2"
+  },
+  "devDependencies": {
+    "@fontsource/andika": "^6.0.1",
+    "@iconify-json/fluent-emoji-flat": "^1.2.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

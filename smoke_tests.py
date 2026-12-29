@@ -14,6 +14,7 @@ Filet de sécurité de non-régression. Couvre :
   9. Robustesse du canal d'alerte : l'échec d'envoi du mail d'erreur ne remonte pas
   10. Résilience des vues qui envoient un e-mail (reset de mot de passe)
   11. Génération des slugs (base.slug_utils) : translittération, unicité, troncature
+  12. Jeu statique /chateau-des-animaux/ servi par WhiteNoise
 
 Lancer : python manage.py test smoke_tests
 """
@@ -1503,3 +1504,23 @@ class SlugUtilsTest(TestCase):
         logement = Logement.objects.create(nom="Chez Moi")
         logement.save()
         self.assertEqual(logement.slug, "chez-moi")
+
+
+class ChateauDesAnimauxTest(TestCase):
+    """Le jeu généré dans public/chateau-des-animaux/ est servi hors de Django et de l'i18n."""
+
+    def test_page_and_pwa_files(self):
+        for path, content_type in [
+            ("/chateau-des-animaux/", "text/html"),
+            ("/chateau-des-animaux/sw.js", "text/javascript"),
+            ("/chateau-des-animaux/manifest.webmanifest", "application/manifest+json"),
+        ]:
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(content_type, response["Content-Type"])
+
+    def test_missing_slash_redirects(self):
+        response = self.client.get("/chateau-des-animaux")
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response["Location"].endswith("chateau-des-animaux/"))

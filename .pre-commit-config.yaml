@@ -8,7 +8,8 @@ exclude: |
   (?x)^(
     .*\.min\.(js|css)|
     assets/js/(tom-select\.complete\.min\.js|chart\.umd\.min\.js)|
-    base/static/base/js/(p5.*\.js|labyrinthe_game/.*)
+    base/static/base/js/(p5.*\.js|labyrinthe_game/.*)|
+    public/chateau-des-animaux/.*
   )$
 
 repos:

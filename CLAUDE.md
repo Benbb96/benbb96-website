@@ -149,6 +149,11 @@ vendorisé dans `assets/js/` (Tom Select, Chart.js v4, minifiés). `assets/` est
 - Chrome global : `templates/base.html`, `navbar.html`, `footer.html`, `components/`
   (`form.html`, `messages.html`, `pagination.html`).
 
+**Seule exception : `chateau-des-animaux/`**, un jeu pour enfants (Vite + TypeScript, installable et
+jouable hors ligne), indépendant de Django. `pnpm build` y génère `public/chateau-des-animaux/`, **versionné**
+car le serveur n'a pas Node, et servi sur `/chateau-des-animaux/` par WhiteNoise (`WHITENOISE_ROOT`). Après
+toute modification du jeu, relancer `pnpm test && pnpm build` et commiter le résultat.
+
 ### ⚠️ kendama est un cas à part
 
 `kendama` n'utilise **pas** `templates/base.html` : elle a son propre layout

@@ -1,0 +1,223 @@
+import '@fontsource/andika/latin-400.css'
+import '@fontsource/andika/latin-700.css'
+import './style.css'
+import { canSpeak, hush, setVoice, sfx, speak } from './audio'
+import { FRIENDS, THINGS } from './data'
+import { ballons } from './games/ballons'
+import { chemin } from './games/chemin'
+import type { Game } from './games/game'
+import { shuffle } from './rounds'
+import { intrus } from './games/intrus'
+import { paires } from './games/paires'
+import { suites } from './games/suites'
+import { LEVELS, PETALS, advance, fresh, load, save, type GameId } from './progress'
+import { ICON, button, el, later, picture, rose, stainedWindow, stars } from './ui'
+
+const GAMES: Record<GameId, { title: string; run: Game; glass: string[]; art: string }> = {
+  intrus: {
+    title: "Trouve l'intrus", run: intrus,
+    glass: ['#1d9a5b', '#5fd6a0', '#127a6b', '#ffd02e'],
+    art: `<span class="art art-odd">${['lapin', 'lapin', 'fraise', 'lapin'].map((id) => picture(THINGS[id as 'lapin'].icon)).join('')}</span>`,
+  },
+  paires: {
+    title: 'Relie les paires', run: paires,
+    glass: ['#e0263c', '#ff8cc6', '#a3195b', '#ff8a1f'],
+    art: `<span class="art art-pair">${picture(THINGS.singe.icon)}${picture(THINGS.banane.icon)}</span>`,
+  },
+  ballons: {
+    title: 'Éclate les ballons', run: ballons,
+    glass: ['#2f6fed', '#7fb2ff', '#7a3fd0', '#33c3e8'],
+    art: `<span class="art art-pop">${picture(THINGS.ballon.icon)}</span>`,
+  },
+  suites: {
+    title: 'Continue la suite', run: suites,
+    glass: ['#7a3fd0', '#ff8cc6', '#b79bff', '#4a2a9e'],
+    art: `<span class="art art-odd">${picture(THINGS.pomme.icon)}${picture(THINGS.poire.icon)}${picture(THINGS.pomme.icon)}<b>?</b></span>`,
+  },
+  chemin: {
+    title: 'Le chemin de la princesse', run: chemin,
+    glass: ['#ffd02e', '#ff8a1f', '#ffe58a', '#1d9a5b'],
+    art: `<span class="art art-pair">${picture(THINGS.princesse.icon)}<span class="arrow droite">${ICON.arrow}</span></span>`,
+  },
+}
+
+const app = document.querySelector<HTMLElement>('#app')!
+let progress = load()
+let screen = new AbortController()
+setVoice(progress.voice)
+
+function newScreen(className: string): AbortSignal {
+  screen.abort()
+  screen = new AbortController()
+  hush()
+  app.className = className
+  app.replaceChildren()
+  return screen.signal
+}
+function update(next: typeof progress) { progress = next; save(next) }
+
+function home() {
+  const signal = newScreen('home')
+  app.append(el('h1', 'sr-only', 'Le château des animaux'))
+  // Le bouton principal : tous les jeux, à tour de rôle.
+  const top = button('home-rose', 'Jouer à tous les jeux', rose(progress.petals) + ICON.play)
+  top.addEventListener('click', () => play(shuffle(Object.keys(GAMES) as GameId[])))
+
+  const windows = el('nav', 'windows')
+  for (const [id, game] of Object.entries(GAMES) as [GameId, (typeof GAMES)[GameId]][]) {
+    const b = button('game', game.title, stainedWindow(`arch-${id}`, game.glass, game.art) + stars(progress.levels[id], LEVELS[id].length))
+    b.addEventListener('click', () => play([id]))
+    windows.append(b)
+  }
+
+  const friends = el('div', 'friends')
+  FRIENDS.forEach((id, i) => {
+    const here = i < progress.friends
+    const b = button(`friend${here ? ' here' : ''}`, here ? THINGS[id].name : 'Ami mystère', picture(THINGS[id].icon))
+    b.addEventListener('click', () => {
+      speak(here ? THINGS[id].name : 'Joue pour découvrir qui arrive !')
+      if (here) b.animate([{ transform: 'none' }, { transform: 'translateY(-30%)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' })
+    })
+    friends.append(b)
+  })
+  app.append(top, windows, friends, parentButton(signal))
+}
+
+/** Joue les jeux donnés à tour de rôle, une manche chacun. */
+function play(ids: GameId[]) {
+  const signal = newScreen('play')
+  let turn = 0
+  let question = ''
+  const banner = el('p', 'banner')
+  banner.setAttribute('aria-live', 'polite')
+  const show = (text: string) => { banner.textContent = text; banner.classList.add('on') }
+
+  const back = button('round', 'Retour au château', ICON.home)
+  back.addEventListener('click', home)
+  const listen = button('round', 'Réécouter la consigne', ICON.listen)
+  listen.addEventListener('click', () => { if (canSpeak()) speak(question); else show(question) })
+  const petals = el('div', 'play-rose', rose(progress.petals))
+  const bar = el('header', 'bar')
+  const level = el('div', 'level')
+  const middle = el('div', 'middle')
+  middle.append(banner, level)
+  bar.append(back, listen, middle, petals)
+  const stage = el('section', 'stage')
+  app.append(bar, stage)
+
+  const next = () => {
+    const id = ids[turn++ % ids.length]!
+    const max = LEVELS[id].length
+    level.innerHTML = stars(progress.levels[id], max)
+    stage.replaceChildren()
+    banner.classList.remove('on')
+    banner.textContent = ''
+    // Chaque manche a ses propres écouteurs, coupés dès qu'elle finit.
+    const round = new AbortController()
+    signal.addEventListener('abort', () => round.abort(), { once: true })
+    GAMES[id].run({
+      stage, level: progress.levels[id], signal: round.signal, show,
+      ask: (text) => { question = text; if (canSpeak()) speak(text); else show(text) },
+      done: (clean) => {
+        round.abort()
+        const { next: after, newFriend, levelChange } = advance(progress, id, clean)
+        const full = after.petals === 0
+        update(after)
+        petals.innerHTML = rose(full ? PETALS : after.petals)
+        petals.firstElementChild!.animate(
+          [{ transform: 'none' }, { transform: 'scale(1.5) rotate(20deg)' }, { transform: 'none' }], { duration: 600 },
+        )
+        if (levelChange) showLevelChange(level, after.levels[id], max, levelChange > 0, show)
+        const pause = levelChange ? 3200 : 0
+        if (full) {
+          later(pause + 500, signal, () => celebrate(newFriend, () => { petals.innerHTML = rose(0); next() }))
+        } else {
+          later(pause + 700, signal, next)
+        }
+      },
+    })
+  }
+  next()
+}
+
+function showLevelChange(box: HTMLElement, now: number, max: number, up: boolean, show: (text: string) => void) {
+  const text = up ? `Bravo ! Tu montes au niveau ${now} !` : `On s'entraîne encore un peu au niveau ${now}.`
+  show(text)
+  speak(text)
+  box.innerHTML = stars(now, max)
+  // L'étoile gagnée jaillit ; l'étoile perdue s'éteint doucement.
+  const star = box.querySelectorAll('.star')[up ? now - 1 : now]!
+  if (up) {
+    sfx.win()
+    star.animate([{ transform: 'scale(0)' }, { transform: 'scale(3.2) rotate(72deg)', offset: 0.4 }, { transform: 'none' }], { duration: 1300, easing: 'ease-out' })
+  } else {
+    star.animate([{ fill: '#ffd02e' }, { fill: '#100e2c' }], { duration: 1500 })
+  }
+}
+
+/** Le grand moment : la rosace pleine s'illumine et un ami en sort. */
+function celebrate(newFriend: boolean, then: () => void) {
+  const friend = FRIENDS[newFriend ? progress.friends - 1 : Math.floor(Math.random() * FRIENDS.length)]!
+  const name = THINGS[friend].name
+  const text = newFriend ? `Bravo ! ${name[0]!.toUpperCase()}${name.slice(1)} arrive au château !` : 'Bravo ! La rosace est toute allumée !'
+  const party = button('party', 'Continuer', `${rose(PETALS)}${picture(THINGS[friend].icon, 'guest')}<span class="party-text">${text}</span>`)
+  app.append(party)
+  sfx.win()
+  speak(text)
+  // Court délai : un doigt encore en train de jouer ne doit pas fermer l'écran.
+  later(1200, screen.signal, () => {
+    party.focus()
+    party.addEventListener('click', () => { party.remove(); then() }, { once: true })
+  })
+}
+
+function parentButton(signal: AbortSignal) {
+  const b = button('parent', 'Réglages des parents : appui long', ICON.gear)
+  let timer = 0
+  const stop = () => { clearTimeout(timer); b.classList.remove('holding') }
+  const start = () => { stop(); b.classList.add('holding'); timer = window.setTimeout(() => { stop(); settings() }, 1500) }
+  b.addEventListener('pointerdown', start)
+  for (const type of ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur']) b.addEventListener(type, stop)
+  b.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.repeat) start() })
+  signal.addEventListener('abort', stop)
+  return b
+}
+
+function settings() {
+  const dialog = el('dialog', 'settings')
+  const rows = (Object.keys(GAMES) as GameId[]).map((id) => `
+    <label>${GAMES[id].title}
+      <select name="${id}">${LEVELS[id].map((label, i) =>
+        `<option value="${i + 1}"${progress.levels[id] === i + 1 ? ' selected' : ''}>${i + 1}. ${label}</option>`).join('')}
+      </select></label>`).join('')
+  dialog.innerHTML = `<form method="dialog">
+    <h2>Réglages des parents</h2>
+    <p>Le niveau monte après trois manches réussies d'affilée et redescend après deux manches difficiles.</p>
+    ${rows}
+    <label class="check"><input type="checkbox" name="voice"${progress.voice ? ' checked' : ''}> Lire les consignes à voix haute</label>
+    ${progress.voice && !canSpeak() ? "<p class=\"warn\">Aucune voix française sur cet appareil : les consignes sont écrites. Sur Android, installe le français dans Paramètres, Synthèse vocale.</p>" : ''}
+    <div class="actions"><button type="button" class="reset">Tout recommencer à zéro</button><button value="save" class="save">Enregistrer</button></div>
+  </form>`
+  const form = dialog.querySelector('form')!
+  form.addEventListener('submit', () => {
+    const data = new FormData(form)
+    const levels = { ...progress.levels }
+    for (const id of Object.keys(GAMES) as GameId[]) levels[id] = Number(data.get(id))
+    update({ ...progress, levels, streaks: fresh().streaks, voice: data.has('voice') })
+    setVoice(progress.voice)
+  })
+  dialog.querySelector('.reset')!.addEventListener('click', () => {
+    if (!confirm('Effacer les amis et les niveaux ?')) return
+    update(fresh())
+    setVoice(true)
+    dialog.close()
+  })
+  dialog.addEventListener('close', () => { dialog.remove(); home() })
+  document.body.append(dialog)
+  dialog.showModal()
+}
+
+document.addEventListener('contextmenu', (e) => e.preventDefault())
+// Sans cela, Chrome prend un glissement pour un défilement et avale l'appui qui le suit.
+app.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault() }, { passive: false })
+home()

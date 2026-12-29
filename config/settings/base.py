@@ -187,6 +187,12 @@ STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [os.path.join(BASE_DIR, "assets")]
 
+# Sites statiques autonomes servis à la racine par WhiteNoise, sans vue Django :
+# public/chateau-des-animaux/ → /chateau-des-animaux/ (jeu généré depuis chateau-des-animaux/).
+WHITENOISE_ROOT = os.path.join(BASE_DIR, "public")
+WHITENOISE_INDEX_FILE = True
+WHITENOISE_MIMETYPES = {".webmanifest": "application/manifest+json"}
+
 GOOGLE_ANALYTICS_KEY = ""
 
 GOOGLE_API_KEY = get_secret_setting("GOOGLE_API_KEY")
