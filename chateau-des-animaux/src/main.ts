@@ -237,7 +237,7 @@ function settings() {
         `<option value="${i + 1}"${progress.levels[id] === i + 1 ? ' selected' : ''}>${i + 1}. ${label}</option>`).join('')}
       </select></label>`).join('')
   dialog.innerHTML = `<form method="dialog">
-    <h2>Réglages des parents</h2>
+    <div class="settings-top"><h2>Réglages des parents</h2><button type="button" class="close" aria-label="Fermer sans enregistrer">${ICON.close}</button></div>
     <p>Le niveau monte après trois manches réussies d'affilée et redescend après deux manches difficiles.</p>
     ${rows}
     <label class="check"><input type="checkbox" name="voice"${progress.voice ? ' checked' : ''}> Lire les consignes à voix haute</label>
@@ -252,6 +252,9 @@ function settings() {
     update({ ...progress, levels, streaks: fresh().streaks, voice: data.has('voice') })
     setVoice(progress.voice)
   })
+  // La croix, ou un appui à côté de la fenêtre : on sort sans rien changer.
+  dialog.querySelector('.close')!.addEventListener('click', () => dialog.close())
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close() })
   dialog.querySelector('.reset')!.addEventListener('click', () => {
     if (!confirm('Effacer les amis et les niveaux ?')) return
     update(fresh())
