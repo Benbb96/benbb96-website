@@ -2,7 +2,7 @@ import '@fontsource/andika/latin-400.css'
 import '@fontsource/andika/latin-700.css'
 import './style.css'
 import { canSpeak, hush, setVoice, sfx, speak } from './audio'
-import { FRIENDS, THINGS } from './data'
+import { FRIENDS, THINGS, type Id } from './data'
 import { ballons } from './games/ballons'
 import { chemin } from './games/chemin'
 import type { Game } from './games/game'
@@ -10,8 +10,12 @@ import { shuffle } from './rounds'
 import { intrus } from './games/intrus'
 import { paires } from './games/paires'
 import { suites } from './games/suites'
-import { LEVELS, PETALS, advance, fresh, load, save, type GameId } from './progress'
-import { ICON, button, el, later, picture, rose, stainedWindow, stars } from './ui'
+import { LEVELS, PETALS, advance, fresh, heroes, load, save, type GameId } from './progress'
+import { room } from './room'
+import { ICON, button, capital, el, later, picture, rose, stainedWindow, stars } from './ui'
+
+const pathArt = (hero: Id) =>
+  `<span class="art art-pair">${picture(THINGS[hero].icon)}<span class="arrow droite">${ICON.arrow}</span></span>`
 
 const GAMES: Record<GameId, { title: string; run: Game; glass: string[]; art: string }> = {
   intrus: {
@@ -35,9 +39,9 @@ const GAMES: Record<GameId, { title: string; run: Game; glass: string[]; art: st
     art: `<span class="art art-odd">${picture(THINGS.pomme.icon)}${picture(THINGS.poire.icon)}${picture(THINGS.pomme.icon)}<b>?</b></span>`,
   },
   chemin: {
-    title: 'Le chemin de la princesse', run: chemin,
+    title: 'Le chemin du château', run: chemin,
     glass: ['#ffd02e', '#ff8a1f', '#ffe58a', '#1d9a5b'],
-    art: `<span class="art art-pair">${picture(THINGS.princesse.icon)}<span class="arrow droite">${ICON.arrow}</span></span>`,
+    art: pathArt('princesse'),
   },
 }
 
@@ -63,10 +67,12 @@ function home() {
   const top = button('home-rose', 'Jouer à tous les jeux', rose(progress.petals) + ICON.play)
   top.addEventListener('click', () => play(shuffle(Object.keys(GAMES) as GameId[])))
 
+  // Le vitrail du chemin montre le personnage choisi.
+  GAMES.chemin.art = pathArt(progress.hero)
   const windows = el('nav', 'windows')
   for (const [id, game] of Object.entries(GAMES) as [GameId, (typeof GAMES)[GameId]][]) {
     const b = button('game', game.title, stainedWindow(`arch-${id}`, game.glass, game.art) + stars(progress.levels[id], LEVELS[id].length))
-    b.addEventListener('click', () => play([id]))
+    b.addEventListener('click', () => (id === 'chemin' && heroes(progress).length > 1 ? chooseHero() : play([id])))
     windows.append(b)
   }
 
@@ -75,12 +81,52 @@ function home() {
     const here = i < progress.friends
     const b = button(`friend${here ? ' here' : ''}`, here ? THINGS[id].name : 'Ami mystère', picture(THINGS[id].icon))
     b.addEventListener('click', () => {
-      speak(here ? THINGS[id].name : 'Joue pour découvrir qui arrive !')
-      if (here) b.animate([{ transform: 'none' }, { transform: 'translateY(-30%)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' })
+      if (here) visit(id)
+      else speak('Joue pour découvrir qui arrive !')
     })
     friends.append(b)
   })
   app.append(top, windows, friends, parentButton(signal))
+}
+
+/** La pièce d'un ami gagné, avec des portes vers celles des autres. */
+function visit(id: Id) {
+  newScreen('play')
+  const here = FRIENDS.slice(0, progress.friends)
+  const back = button('round', 'Retour au château', ICON.home)
+  back.addEventListener('click', home)
+  const bar = el('header', 'bar')
+  bar.append(back)
+  const door = (step: number, label: string, dir: string) => {
+    const b = button('round', label, `<span class="arrow ${dir}">${ICON.arrow}</span>`)
+    b.addEventListener('click', () => visit(here[(here.indexOf(id) + step + here.length) % here.length]!))
+    return b
+  }
+  const title = el('p', 'banner on room-title', capital(THINGS[id].name))
+  const walk = button('round walk', `Guider ${THINGS[id].name} jusqu'au château`, ICON.play)
+  walk.addEventListener('click', () => { update({ ...progress, hero: id }); play(['chemin']) })
+  if (here.length > 1) bar.append(door(-1, 'Pièce précédente', 'gauche'), title, door(1, 'Pièce suivante', 'droite'), walk)
+  else bar.append(title, walk)
+  app.append(bar, room(id))
+  speak(`La pièce de ${THINGS[id].name}`.replace('de le ', 'du '))
+}
+
+function chooseHero() {
+  newScreen('play')
+  const question = "Qui va jusqu'au château ?"
+  const back = button('round', 'Retour au château', ICON.home)
+  back.addEventListener('click', home)
+  const bar = el('header', 'bar')
+  bar.append(back, el('p', 'banner on room-title', question))
+  const board = el('section', 'tiles tiles-many')
+  for (const id of heroes(progress)) {
+    const tile = button('tile', THINGS[id].name, picture(THINGS[id].icon))
+    tile.classList.toggle('selected', id === progress.hero)
+    tile.addEventListener('click', () => { update({ ...progress, hero: id }); play(['chemin']) })
+    board.append(tile)
+  }
+  app.append(bar, board)
+  speak(question)
 }
 
 /** Joue les jeux donnés à tour de rôle, une manche chacun. */
@@ -116,7 +162,7 @@ function play(ids: GameId[]) {
     const round = new AbortController()
     signal.addEventListener('abort', () => round.abort(), { once: true })
     GAMES[id].run({
-      stage, level: progress.levels[id], signal: round.signal, show,
+      stage, hero: THINGS[progress.hero], level: progress.levels[id], signal: round.signal, show,
       ask: (text) => { question = text; if (canSpeak()) speak(text); else show(text) },
       done: (clean) => {
         round.abort()
@@ -159,7 +205,7 @@ function showLevelChange(box: HTMLElement, now: number, max: number, up: boolean
 function celebrate(newFriend: boolean, then: () => void) {
   const friend = FRIENDS[newFriend ? progress.friends - 1 : Math.floor(Math.random() * FRIENDS.length)]!
   const name = THINGS[friend].name
-  const text = newFriend ? `Bravo ! ${name[0]!.toUpperCase()}${name.slice(1)} arrive au château !` : 'Bravo ! La rosace est toute allumée !'
+  const text = newFriend ? `Bravo ! ${capital(name)} arrive au château !` : 'Bravo ! La rosace est toute allumée !'
   const party = button('party', 'Continuer', `${rose(PETALS)}${picture(THINGS[friend].icon, 'guest')}<span class="party-text">${text}</span>`)
   app.append(party)
   sfx.win()

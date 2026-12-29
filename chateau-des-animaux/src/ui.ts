@@ -19,6 +19,8 @@ export function button(className: string, label: string, html: string): HTMLButt
   return b
 }
 
+export const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1)
+
 /** Minuterie annulée d'office quand on quitte l'écran. */
 export function later(ms: number, signal: AbortSignal, fn: () => void) {
   const id = setTimeout(fn, ms)

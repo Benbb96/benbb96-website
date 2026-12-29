@@ -116,6 +116,25 @@ svg, img { display: block; }
 .tally i { width: 24px; height: 24px; border-radius: 50%; background: var(--lead); border: 3px solid var(--milk); }
 .tally .on { background: var(--gold); }
 
+/* Choix du personnage */
+.tiles-many .tile { --size: min(22dvh, 15vw); }
+
+/* Pièces du château */
+.room-title { flex: 1; font-size: clamp(18px, min(4.4dvh, 5vw), 36px); }
+.walk { position: relative; background: var(--gold); }
+.walk .play-mark { width: 52%; height: 52%; }
+.scene { position: relative; overflow: hidden; background: var(--wall); }
+.floor { position: absolute; inset: 58% 0 0; background: var(--floor); border-top: 10px solid var(--lead); }
+.scene-window {
+  position: absolute; left: 50%; top: 7%; height: min(38%, 40vw); aspect-ratio: 3 / 4; translate: -50%; border: 9px solid var(--lead); border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+  background: linear-gradient(90deg, transparent 47%, var(--lead) 0 53%, transparent 0), linear-gradient(transparent 56%, var(--lead) 0 60%, transparent 0), linear-gradient(#ffe58a, #ffb3d1);
+}
+.thing, .host { position: absolute; translate: -50%; aspect-ratio: 1; }
+.thing { width: min(21dvh, 20vw); bottom: 3%; }
+.thing .picture, .host .picture { width: 100%; height: 100%; }
+.thing.on-wall { bottom: auto; top: 9%; padding: min(2.5dvh, 2.4vw); background: var(--milk); border: 8px solid var(--lead); border-radius: 50%; }
+.host { width: min(32dvh, 32vw); bottom: 25%; transition: left .7s ease-in-out; }
+
 /* Suites */
 .sequence { height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; padding: 2dvh 2vw; }
 .train { display: flex; justify-content: center; gap: .8vw; width: 100%; }
@@ -205,6 +224,7 @@ svg, img { display: block; }
   .friend { flex-basis: 13vw; }
   .tiles .tile { --size: min(24dvh, 41vw); }
   .tiles-4 { max-width: none; }
+  .tiles-many .tile { --size: min(15dvh, 26vw); }
   .pairs { flex-direction: row; }
   .pair-row { flex-direction: column; }
   .pairs .tile { --size: min(19dvh, 34vw); }

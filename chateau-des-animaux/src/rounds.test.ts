@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { GROUPS, NEAR_GROUPS } from './data'
-import { LEVELS, PETALS, advance, fresh } from './progress'
+import { FRIENDS, GROUPS, NEAR_GROUPS, ROOMS } from './data'
+import { LEVELS, PETALS, advance, fresh, heroes } from './progress'
 import { MAX_REPEAT, pathRound, run } from './path'
 import { balloonRound, intrusRound, pairRound, sequenceRound } from './rounds'
 
@@ -65,6 +65,21 @@ describe('chemin', () => {
     const r = pathRound(4)
     expect(r.program.filter((c, i) => c.dir !== r.solution[i]!.dir)).toHaveLength(1)
   }))
+})
+
+describe('amis', () => {
+  it('chaque ami a une pièce avec cinq objets différents', () => {
+    expect(new Set(FRIENDS).size).toBe(12)
+    for (const id of FRIENDS) expect(new Set(ROOMS[id]?.things).size, id).toBe(5)
+  })
+  it('on guide la princesse ou un ami déjà gagné', () => {
+    expect(heroes(fresh())).toEqual(['princesse'])
+    expect(heroes({ ...fresh(), friends: 2 })).toEqual(['princesse', 'licorne', 'renard'])
+    expect(heroes({ ...fresh(), friends: 12 })).toHaveLength(12)
+  })
+  it('la consigne nomme le personnage choisi', () => {
+    for (const level of [1, 2, 4]) expect(pathRound(level, "l'ours").prompt).toContain("l'ours")
+  })
 })
 
 describe('progression', () => {

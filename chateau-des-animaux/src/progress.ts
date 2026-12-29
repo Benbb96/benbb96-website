@@ -1,4 +1,4 @@
-import { FRIENDS } from './data'
+import { FRIENDS, type Id } from './data'
 
 export type GameId = 'intrus' | 'paires' | 'ballons' | 'suites' | 'chemin'
 export const PETALS = 8
@@ -17,14 +17,19 @@ export type Progress = {
   streaks: Record<GameId, number>
   petals: number
   friends: number
+  /** Qui l'on guide dans le jeu du chemin. */
+  hero: Id
   voice: boolean
 }
 
 export const fresh = (): Progress => ({
   levels: { intrus: 2, paires: 2, ballons: 2, suites: 1, chemin: 1 },
   streaks: { intrus: 0, paires: 0, ballons: 0, suites: 0, chemin: 0 },
-  petals: 0, friends: 0, voice: true,
+  petals: 0, friends: 0, hero: 'princesse', voice: true,
 })
+
+/** La princesse est toujours là ; les autres se gagnent. */
+export const heroes = (p: Progress): Id[] => [...new Set<Id>(['princesse', ...FRIENDS.slice(0, p.friends)])]
 
 /** Trois manches réussies d'affilée : niveau suivant. Deux difficiles d'affilée : on redescend. */
 export function advance(p: Progress, game: GameId, success: boolean): { next: Progress; newFriend: boolean; levelChange: number } {

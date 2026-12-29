@@ -1,14 +1,14 @@
 import { sfx, speak } from '../audio'
 import { THINGS } from '../data'
 import { DIRS, MAX_REPEAT, pathRound, run, type Card, type Dir } from '../path'
-import { ICON, button, el, later, picture, shake } from '../ui'
+import { ICON, button, capital, el, later, picture, shake } from '../ui'
 import type { Game } from './game'
 
 const SAY: Record<Dir, string> = { haut: 'en haut', bas: 'en bas', gauche: 'à gauche', droite: 'à droite' }
 const arrow = (dir: Dir) => `<span class="arrow ${dir}">${ICON.arrow}</span>`
 
-export const chemin: Game = ({ stage, level, signal, ask, show, done }) => {
-  const round = pathRound(level)
+export const chemin: Game = ({ stage, hero: who, level, signal, ask, show, done }) => {
+  const round = pathRound(level, who.name)
   const program: Card[] = round.program.map((c) => ({ ...c }))
   let selected = -1
   let running = false
@@ -22,7 +22,7 @@ export const chemin: Game = ({ stage, level, signal, ask, show, done }) => {
     const thing = rock?.icon ?? (i === round.goal ? THINGS.chateau.icon : i === round.key ? THINGS.cle.icon : '')
     garden.append(el('div', 'cell', thing && picture(thing)))
   }
-  const hero = el('div', 'hero', picture(THINGS.princesse.icon))
+  const hero = el('div', 'hero', picture(who.icon))
   garden.append(hero)
   const spot = (at: number) => `translate(${(at % round.cols) * 100}%, ${Math.floor(at / round.cols) * 100}%)`
   const keyImage = () => (round.key === undefined ? null : garden.children[round.key]!.firstElementChild as HTMLElement)
@@ -184,11 +184,11 @@ export const chemin: Game = ({ stage, level, signal, ask, show, done }) => {
       if (!step) {
         if (end === 'win') {
           sfx.good()
-          speak('Bravo, la princesse est arrivée !')
+          speak(`Bravo ! Voilà ${who.name} au château !`)
           hero.classList.add('arrived')
           later(1900, signal, () => done(fails <= round.allowed))
         } else if (end === 'nokey') miss("Il faut d'abord prendre la clé !", -1)
-        else miss("La princesse n'est pas encore au château.", -1)
+        else miss(`${capital(who.name)} n'est pas encore au château.`, -1)
         return
       }
       if (step.bump) {

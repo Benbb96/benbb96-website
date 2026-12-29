@@ -36,7 +36,7 @@ export const THINGS = {
   renard: { icon: 'fox', name: 'le renard' },
   grenouille: { icon: 'frog', name: 'la grenouille' },
   herisson: { icon: 'hedgehog', name: 'le hérisson' },
-  pingouin: { icon: 'penguin', name: 'le pingouin' },
+  pingouin: { icon: 'penguin', name: 'le manchot' },
   licorne: { icon: 'unicorn', name: 'la licorne' },
   dragon: { icon: 'dragon', name: 'le dragon' },
   loup: { icon: 'wolf', name: 'le loup' },
@@ -92,6 +92,36 @@ export const THINGS = {
   arbre: { icon: 'deciduous-tree', name: "l'arbre" },
   rocher: { icon: 'rock', name: 'le rocher' },
   ballon: { icon: 'balloon', name: 'le ballon' },
+  arcenciel: { icon: 'rainbow', name: "l'arc-en-ciel" },
+  nuage: { icon: 'cloud', name: 'le nuage' },
+  gateau: { icon: 'birthday-cake', name: 'le gâteau' },
+  feuille: { icon: 'maple-leaf', name: 'la feuille' },
+  champignon: { icon: 'mushroom', name: 'le champignon' },
+  livres: { icon: 'books', name: 'les livres' },
+  bougie: { icon: 'candle', name: 'la bougie' },
+  miroir: { icon: 'mirror', name: 'le miroir' },
+  plante: { icon: 'potted-plant', name: 'la plante' },
+  the: { icon: 'hot-beverage', name: 'la tasse de thé' },
+  peluche: { icon: 'teddy-bear', name: 'la peluche' },
+  canape: { icon: 'couch-and-lamp', name: 'le canapé' },
+  telescope: { icon: 'telescope', name: 'le télescope' },
+  parchemin: { icon: 'scroll', name: 'le parchemin' },
+  feu: { icon: 'fire', name: 'le feu' },
+  diamant: { icon: 'gem-stone', name: 'le diamant' },
+  piece: { icon: 'coin', name: "la pièce d'or" },
+  boule: { icon: 'crystal-ball', name: 'la boule de cristal' },
+  flocon: { icon: 'snowflake', name: 'le flocon' },
+  bonhomme: { icon: 'snowman', name: 'le bonhomme de neige' },
+  glacon: { icon: 'ice', name: 'le glaçon' },
+  lotus: { icon: 'lotus', name: 'la fleur de lotus' },
+  vague: { icon: 'water-wave', name: 'la vague' },
+  baignoire: { icon: 'bathtub', name: 'la baignoire' },
+  fontaine: { icon: 'fountain', name: 'la fontaine' },
+  tulipe: { icon: 'tulip', name: 'la tulipe' },
+  marmite: { icon: 'pot-of-food', name: 'la marmite' },
+  tente: { icon: 'camping', name: 'la tente' },
+  palmier: { icon: 'palm-tree', name: 'le palmier' },
+  viande: { icon: 'meat-on-bone', name: 'la viande' },
 } satisfies Record<string, Thing>
 
 export type Id = keyof typeof THINGS
@@ -159,6 +189,22 @@ export const FRIENDS: Id[] = [
   'licorne', 'renard', 'princesse', 'panda', 'hibou', 'dragon',
   'herisson', 'pingouin', 'grenouille', 'cygne', 'ours', 'lion',
 ]
+
+/** La pièce de chaque ami : ce qu'il raconte, puis deux objets au mur et trois au sol. */
+export const ROOMS: Partial<Record<Id, { wall: string; floor: string; line: string; things: Id[] }>> = {
+  licorne: { wall: '#8f7be0', floor: '#f3b6d8', line: 'Ma corne est magique !', things: ['arcenciel', 'nuage', 'gateau', 'etoile', 'lit'] },
+  renard: { wall: '#c9743a', floor: '#7a4a2b', line: "J'ai une belle queue rousse.", things: ['feuille', 'bougie', 'champignon', 'livres', 'raisin'] },
+  princesse: { wall: '#d9679a', floor: '#8d3f74', line: 'Bienvenue dans mon château !', things: ['miroir', 'couronne', 'robe', 'rose', 'lit'] },
+  panda: { wall: '#5aa47c', floor: '#d8c08a', line: "J'adore manger du bambou.", things: ['plante', 'tambour', 'the', 'peluche', 'canape'] },
+  hibou: { wall: '#33427f', floor: '#6b4d8a', line: 'Je dors le jour et je me réveille la nuit.', things: ['lune', 'parchemin', 'telescope', 'livres', 'bougie'] },
+  dragon: { wall: '#8c2f45', floor: '#4d2a3f', line: 'Je crache du feu, mais seulement pour allumer les bougies.', things: ['boule', 'couronne', 'feu', 'diamant', 'piece'] },
+  herisson: { wall: '#a88a4a', floor: '#5f7a3a', line: "Quand j'ai peur, je me roule en boule.", things: ['feuille', 'soleil', 'pomme', 'champignon', 'lit'] },
+  pingouin: { wall: '#4a9fc9', floor: '#e4f3fb', line: 'Je ne vole pas, mais je nage très bien !', things: ['flocon', 'echarpe', 'bonhomme', 'glacon', 'poisson'] },
+  grenouille: { wall: '#3f9a68', floor: '#3a7fb5', line: "Avant d'être une grenouille, j'étais un têtard.", things: ['pluie', 'parapluie', 'lotus', 'vague', 'baignoire'] },
+  cygne: { wall: '#7fa6d9', floor: '#b9d3ee', line: "Quand j'étais petit, mes plumes étaient grises.", things: ['miroir', 'violon', 'fontaine', 'tulipe', 'rose'] },
+  ours: { wall: '#7d5a3c', floor: '#4e6b3a', line: "L'hiver, je dors longtemps dans ma tanière.", things: ['sapin', 'feuille', 'miel', 'marmite', 'tente'] },
+  lion: { wall: '#e0a13a', floor: '#c97f3a', line: "Mon rugissement s'entend de très loin.", things: ['soleil', 'couronne', 'palmier', 'tambour', 'viande'] },
+}
 
 export const COLORS = [
   { name: 'rouge', plural: 'rouges', hex: '#e0263c' },
