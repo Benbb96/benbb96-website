@@ -11,8 +11,10 @@ import { intrus } from './games/intrus'
 import { paires } from './games/paires'
 import { suites } from './games/suites'
 import { LEVELS, PETALS, advance, fresh, heroes, load, save, type GameId } from './progress'
+import { worldMap } from './map'
 import { room } from './room'
 import { ICON, button, capital, el, later, picture, rose, stainedWindow, stars } from './ui'
+import { PLACES, placeStep } from './world'
 
 const pathArt = (hero: Id) =>
   `<span class="art art-pair">${picture(THINGS[hero].icon)}<span class="arrow droite">${ICON.arrow}</span></span>`
@@ -72,7 +74,7 @@ function home() {
   const windows = el('nav', 'windows')
   for (const [id, game] of Object.entries(GAMES) as [GameId, (typeof GAMES)[GameId]][]) {
     const b = button('game', game.title, stainedWindow(`arch-${id}`, game.glass, game.art) + stars(progress.levels[id], LEVELS[id].length))
-    b.addEventListener('click', () => (id === 'chemin' && heroes(progress).length > 1 ? chooseHero() : play([id])))
+    b.addEventListener('click', () => (id === 'chemin' && heroes(progress).length > 1 ? chooseHero("Qui va jusqu'au château ?", () => play(['chemin']), home) : play([id])))
     windows.append(b)
   }
 
@@ -86,7 +88,33 @@ function home() {
     })
     friends.append(b)
   })
-  app.append(top, windows, friends, parentButton(signal))
+  const outside = button('outside', 'Se promener sur la carte', picture(THINGS.carte.icon))
+  outside.addEventListener('click', stroll)
+  app.append(outside, top, windows, friends, parentButton(signal))
+}
+
+/** Où le personnage s'est arrêté sur la carte. */
+let mapStep = placeStep('chateau')
+
+/** La carte : on y marche jusqu'à un lieu, qui lance son jeu et ramène ici. */
+function stroll() {
+  const signal = newScreen('outdoors')
+  const back = button('round', 'Rentrer au château', ICON.home)
+  back.addEventListener('click', home)
+  app.append(worldMap({
+    progress, at: mapStep, signal,
+    onMove: (step) => { mapStep = step },
+    onPlace: (id) => {
+      const { game } = PLACES[id]
+      if (game) play([game], stroll)
+      else home()
+    },
+    onHero: () => {
+      if (heroes(progress).length > 1) chooseHero('Qui se promène ?', stroll, stroll)
+      else speak(THINGS[progress.hero].name)
+    },
+  }), back)
+  speak('Où veux-tu aller ?')
 }
 
 /** La pièce d'un ami gagné, avec des portes vers celles des autres. */
@@ -111,26 +139,25 @@ function visit(id: Id) {
   speak(`La pièce de ${THINGS[id].name}`.replace('de le ', 'du '))
 }
 
-function chooseHero() {
+function chooseHero(question: string, then: () => void, cancel: () => void) {
   newScreen('play')
-  const question = "Qui va jusqu'au château ?"
-  const back = button('round', 'Retour au château', ICON.home)
-  back.addEventListener('click', home)
+  const back = button('round', 'Retour', ICON.home)
+  back.addEventListener('click', cancel)
   const bar = el('header', 'bar')
   bar.append(back, el('p', 'banner on room-title', question))
   const board = el('section', 'tiles tiles-many')
   for (const id of heroes(progress)) {
     const tile = button('tile', THINGS[id].name, picture(THINGS[id].icon))
     tile.classList.toggle('selected', id === progress.hero)
-    tile.addEventListener('click', () => { update({ ...progress, hero: id }); play(['chemin']) })
+    tile.addEventListener('click', () => { update({ ...progress, hero: id }); then() })
     board.append(tile)
   }
   app.append(bar, board)
   speak(question)
 }
 
-/** Joue les jeux donnés à tour de rôle, une manche chacun. */
-function play(ids: GameId[]) {
+/** Joue les jeux donnés à tour de rôle, une manche chacun ; `leave` ramène d'où l'on vient. */
+function play(ids: GameId[], leave: () => void = home) {
   const signal = newScreen('play')
   let turn = 0
   let question = ''
@@ -138,8 +165,10 @@ function play(ids: GameId[]) {
   banner.setAttribute('aria-live', 'polite')
   const show = (text: string) => { banner.textContent = text; banner.classList.add('on') }
 
-  const back = button('round', 'Retour au château', ICON.home)
-  back.addEventListener('click', home)
+  const back = leave === home
+    ? button('round', 'Retour au château', ICON.home)
+    : button('round', 'Retour à la carte', picture(THINGS.carte.icon))
+  back.addEventListener('click', leave)
   const listen = button('round', 'Réécouter la consigne', ICON.listen)
   listen.addEventListener('click', () => { if (canSpeak()) speak(question); else show(question) })
   const petals = el('div', 'play-rose', rose(progress.petals))

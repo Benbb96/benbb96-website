@@ -92,6 +92,15 @@ export const THINGS = {
   arbre: { icon: 'deciduous-tree', name: "l'arbre" },
   rocher: { icon: 'rock', name: 'le rocher' },
   ballon: { icon: 'balloon', name: 'le ballon' },
+  carte: { icon: 'world-map', name: 'la carte' },
+  ferme: { icon: 'house-with-garden', name: 'la ferme' },
+  village: { icon: 'houses', name: 'le village' },
+  foire: { icon: 'ferris-wheel', name: 'la fête foraine' },
+  gare: { icon: 'station', name: 'la gare' },
+  foret: { icon: 'evergreen-tree', name: 'la forêt' },
+  boussole: { icon: 'compass', name: 'la boussole' },
+  train: { icon: 'locomotive', name: 'le train' },
+  tournesol: { icon: 'sunflower', name: 'le tournesol' },
   arcenciel: { icon: 'rainbow', name: "l'arc-en-ciel" },
   nuage: { icon: 'cloud', name: 'le nuage' },
   gateau: { icon: 'birthday-cake', name: 'le gâteau' },
@@ -205,6 +214,11 @@ export const ROOMS: Partial<Record<Id, { wall: string; floor: string; line: stri
   ours: { wall: '#7d5a3c', floor: '#4e6b3a', line: "L'hiver, je dors longtemps dans ma tanière.", things: ['sapin', 'feuille', 'miel', 'marmite', 'tente'] },
   lion: { wall: '#e0a13a', floor: '#c97f3a', line: "Mon rugissement s'entend de très loin.", things: ['soleil', 'couronne', 'palmier', 'tambour', 'viande'] },
 }
+
+/** Petit dessin posé devant chaque lieu de la carte, qui rappelle son jeu. */
+export const PLACE_ART = {
+  chateau: 'couronne', ferme: 'fraise', village: 'banane', foire: 'ballon', gare: 'train', foret: 'boussole',
+} satisfies Record<string, Id>
 
 export const COLORS = [
   { name: 'rouge', plural: 'rouges', hex: '#e0263c' },

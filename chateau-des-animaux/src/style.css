@@ -135,6 +135,43 @@ svg, img { display: block; }
 .thing.on-wall { bottom: auto; top: 9%; padding: min(2.5dvh, 2.4vw); background: var(--milk); border: 8px solid var(--lead); border-radius: 50%; }
 .host { width: min(32dvh, 32vw); bottom: 25%; transition: left .7s ease-in-out; }
 
+/* Carte */
+.outside { position: absolute; z-index: 1; left: 12px; top: 12px; width: clamp(60px, min(15dvh, 17vw), 116px); aspect-ratio: 1; padding: 1.6%; background: var(--milk); border: 5px solid var(--lead); border-radius: 22px; }
+.outside:active { background: var(--gold); }
+.round .picture { width: 100%; height: 100%; }
+.outdoors { position: relative; }
+.outdoors > .round { position: absolute; left: 12px; top: 12px; border: 4px solid var(--lead); }
+.map { position: absolute; inset: 0; overflow: hidden; background: #72c584; isolation: isolate; }
+.world { position: absolute; left: 0; top: 0; width: calc(1600 * var(--u)); height: calc(1000 * var(--u)); }
+.land { position: absolute; inset: 0; width: 100%; height: 100%; }
+.land path { stroke-linejoin: round; stroke-linecap: round; }
+.glass { stroke: #2c6e49; stroke-opacity: .45; stroke-width: 4; }
+.bank, .water, .road-edge, .road, .bridge { fill: none; }
+.bank { stroke: var(--lead); stroke-width: 98; }
+.water { stroke: #49a7ee; stroke-width: 82; }
+.road-edge { stroke: var(--lead); stroke-width: 62; }
+.road { stroke: #ffeec2; stroke-width: 48; }
+.bridge { stroke: #8a5a33; stroke-width: 18; }
+.plant { position: absolute; width: calc(96 * var(--u)); aspect-ratio: 1; translate: -50% -80%; pointer-events: none; }
+.plant .picture, .walker .picture, .stroller .picture { width: 100%; height: 100%; }
+.place { position: absolute; display: grid; justify-items: center; translate: -50% -100%; transition: scale .15s; }
+.place:active { scale: 1.06; }
+.building { position: relative; width: calc(210 * var(--u)); aspect-ratio: 1; }
+.place-chateau .building { width: calc(290 * var(--u)); }
+.place-foret .building { width: calc(165 * var(--u)); }
+.building .picture { width: 100%; height: 100%; }
+.building .emblem { position: absolute; right: -14%; bottom: -2%; width: 46%; height: 46%; }
+.sign { display: grid; justify-items: center; margin-top: calc(-14 * var(--u)); padding: calc(5 * var(--u)) calc(16 * var(--u)); background: var(--milk); color: var(--ink); border: 3px solid var(--lead); border-radius: calc(14 * var(--u)); z-index: 1; }
+.sign b { font-size: max(12px, calc(27 * var(--u))); line-height: 1.2; white-space: nowrap; }
+.sign .stars { gap: calc(3 * var(--u)); }
+.sign .star { width: calc(22 * var(--u)); fill: #d9d3ee; stroke: var(--ink); }
+.sign .star.on { fill: var(--gold); }
+.walker { position: absolute; left: 0; top: 0; width: calc(136 * var(--u)); aspect-ratio: 1; }
+.walker .picture { filter: drop-shadow(0 0 2px var(--milk)) drop-shadow(0 0 3px var(--milk)); }
+.walker.walking .picture { animation: step .3s ease-in-out infinite alternate; }
+@keyframes step { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-9%); } }
+.stroller { position: absolute; width: calc(100 * var(--u)); aspect-ratio: 1; translate: -50% -50%; transition: translate 1.6s ease-in-out; }
+
 /* Suites */
 .sequence { height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; padding: 2dvh 2vw; }
 .train { display: flex; justify-content: center; gap: .8vw; width: 100%; }

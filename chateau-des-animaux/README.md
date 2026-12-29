@@ -1,6 +1,6 @@
 # Le château des animaux
 
-Jeux éducatifs (5 ans) : trouver l'intrus, relier les paires, éclater les ballons, continuer une suite, programmer un chemin. Chaque ami gagné a sa pièce dans le château et peut devenir le personnage du chemin. Appli web installable, jouable hors ligne.
+Jeux éducatifs (5 ans) : trouver l'intrus, relier les paires, éclater les ballons, continuer une suite, programmer un chemin. Chaque ami gagné a sa pièce dans le château et peut devenir le personnage du chemin et de la carte, où l'on marche jusqu'aux lieux qui lancent les jeux (`src/world.ts`). Appli web installable, jouable hors ligne.
 
 - `pnpm dev` : développement, accessible depuis le Wi-Fi
 - `pnpm test` : tests des manches et de la progression

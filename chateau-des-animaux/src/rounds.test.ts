@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { FRIENDS, GROUPS, NEAR_GROUPS, ROOMS } from './data'
 import { LEVELS, PETALS, advance, fresh, heroes } from './progress'
 import { MAX_REPEAT, pathRound, run } from './path'
+import { MEADOW, PLACES, STEPS, distance, nearestStep, placeStep, route, type PlaceId } from './world'
 import { balloonRound, intrusRound, pairRound, sequenceRound } from './rounds'
 
 const many = (fn: () => void) => { for (let i = 0; i < 300; i++) fn() }
@@ -65,6 +66,35 @@ describe('chemin', () => {
     const r = pathRound(4)
     expect(r.program.filter((c, i) => c.dir !== r.solution[i]!.dir)).toHaveLength(1)
   }))
+})
+
+describe('carte', () => {
+  const places = Object.keys(PLACES) as PlaceId[]
+  it('chaque jeu a son lieu', () => {
+    expect(places.map((id) => PLACES[id].game).filter(Boolean).sort()).toEqual(Object.keys(LEVELS).sort())
+  })
+  it('on peut marcher de tout lieu à tout autre, par petits pas', () => {
+    for (const a of places) for (const b of places) {
+      const path = route(placeStep(a), placeStep(b))
+      if (a === b) { expect(path).toEqual([]); continue }
+      expect(path.at(-1)).toBe(placeStep(b))
+      ;[placeStep(a), ...path].reduce((from, to) => {
+        expect(distance(STEPS[from]!, STEPS[to]!)).toBeLessThan(70)
+        return to
+      })
+    }
+  })
+  it('chaque ami a un coin de pré, loin des chemins, des lieux et des autres', () => {
+    const spots = FRIENDS.map((id) => [id, MEADOW[id]!] as const)
+    for (const [id, spot] of spots) {
+      expect(distance(spot, STEPS[nearestStep(spot)]!), id).toBeGreaterThan(85)
+      for (const p of Object.values(PLACES)) {
+        const overBuilding = Math.abs(spot.x - p.x) < 140 && spot.y > p.y - 300 && spot.y < p.y + 40
+        expect(overBuilding, id).toBe(false)
+      }
+      for (const [other, q] of spots) if (other !== id) expect(distance(spot, q), `${id}/${other}`).toBeGreaterThan(110)
+    }
+  })
 })
 
 describe('amis', () => {
